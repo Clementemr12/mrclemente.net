@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1d2026">
+  <title>Intercept — Matt's Web App</title>
+    <link rel="icon" href="./logo.ico" sizes="any">
+  <link rel="stylesheet" href="./survey-embed.css?v=20261116-auth-unified">
+  <link rel="stylesheet" href="./shared-theme.css?v=20261209-intercept">
+  <script src="https://cdn.auth0.com/js/auth0-spa-js/2.18/auth0-spa-js.production.js" defer></script>
+  <style>
+    .intercept-content { max-width: 1320px; margin: 0 auto; }
+    .intercept-content section { max-width: 780px; margin-bottom: 32px; }
+    .intercept-content h2 { font-size: 1.15rem; margin: 0 0 10px; }
+    .intercept-content p, .intercept-content li { color: var(--muted); font-size: .95rem; line-height: 1.75; }
+    .intercept-content p { margin: 0 0 12px; }
+    .intercept-content ul { padding-left: 22px; margin: 0; }
+    .intercept-content li + li { margin-top: 6px; }
+    .intercept-content a { color: #a6c8ef; text-underline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="sidebar-brand" href="./index.html">
+        <img src="./Lucario-Icon.png" alt="" width="48" height="48">
+        <span><strong>Matt's Web App</strong><small>Web - Matt's Test Org</small></span>
+      </a>
+      <nav class="brand" aria-label="Main navigation">
+        <a class="top-link" href="./index.html">⌂ &nbsp; Home</a>
+        <a class="top-link" href="./sdk-testing.html">◫ &nbsp; Web SDK</a>
+        <a class="top-link" href="./survey-embed.html">▤ &nbsp; Survey Embed</a>
+        <a class="top-link active-link" href="./intercept.html" aria-current="page">◎ &nbsp; Intercept</a>
+      </nav>
+      <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true">☰ <span class="sidebar-toggle-text">Collapse sidebar</span></button>
+    </div>
+  </header>
+  <div class="global-auth" aria-label="Account actions">
+    
+    <span class="anonymous-pill" id="authStatus"><span class="dot"></span><span id="authStatusText">Anonymous</span></span>
+    <button class="button button-secondary button-small" id="loginButton" type="button">Log In</button>
+    <button class="button button-secondary button-small" id="signupButton" type="button">Sign Up</button>
+    <button class="button button-secondary button-small" id="logoutButton" type="button" hidden>Log Out</button>
+  </div>
+  <main class="page testing-page">
+    <section class="heading page-heading">
+      <div><h1>Intercept</h1><p>Alchemer Website Intercept testing</p></div>
+      <span class="environment">● &nbsp; Testing environment</span>
+    </section>
+    <article class="intercept-content">
+      <section>
+        <h2>About this page</h2>
+        <p>This is a test page for Alchemer Website Intercepts. It provides a regular webpage where survey invitations can be tested in the context of a typical browsing experience.</p>
+        <p>Website Intercepts let you invite visitors to share feedback based on their activity on a website. A JavaScript Beacon connects the webpage to an intercept survey configured in Alchemer.</p>
+      </section>
+      <section>
+        <h2>Invitation types</h2>
+        <ul>
+          <li><strong>Banner:</strong> An invitation at the top or bottom of the page.</li>
+          <li><strong>Modal dialog:</strong> An invitation displayed over the page content.</li>
+          <li><strong>Inline:</strong> An invitation placed within the page using a CSS selector.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Targeting and testing</h2>
+        <p>Intercept logic can use page URLs, visit counts, time spent browsing, device or browser type, and clicks on selected page elements.</p>
+        <p>Once a Beacon is installed and linked to a survey, the Test tab in Alchemer can preview the invitation without requiring its targeting conditions to be met.</p>
+        <p><a href="https://help.alchemer.com/help/website-intercept" target="_blank" rel="noopener noreferrer">Read the Website Intercept documentation</a></p>
+      </section>
+    </article>
+  </main>
+  <script>
+    document.getElementById("sidebarToggle").addEventListener("click", () => {
+      const collapsed = document.body.classList.toggle("sidebar-collapsed");
+      document.getElementById("sidebarToggle").setAttribute("aria-expanded", String(!collapsed));
+      document.getElementById("sidebarToggle").setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+    });
+  </script>
+
+  
+  <script src="./auth.js?v=20261116-landing" defer></script>
+</body>
+</html>

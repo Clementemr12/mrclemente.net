@@ -49,7 +49,7 @@
     <section class="panel">
       <div class="panel-heading"><h2>Embed Code</h2></div>
       <label class="embed-label" for="embedCode">Survey embed code</label>
-      <textarea class="embed-code" id="embedCode" rows="5" spellcheck="false" placeholder="Paste an Alchemer JavaScript embed, iframe snippet, or HTTPS survey URL…">&lt;script type=&quot;text/javascript&quot; &gt;document.write('&lt;script src=&quot;http' + ( (&quot;https:&quot; == document.location.protocol) ? &quot;s&quot; : &quot;&quot;) + '://survey.alchemer.com/s3/9133551/Alchemer-Survey?__output=embedjs&amp;__ref=' + escape(document.location.href) + '&quot; type=&quot;text/javascript&quot; &gt;&lt;/scr' + 'ipt&gt;');&lt;/script&gt;&lt;noscript&gt;Alchemer is an easy to use &lt;a href=&quot;https://www.alchemer.com/&quot;&gt;professional survey &lt;/a&gt;, and data analysis tool. &lt;a href=&quot;https://survey.alchemer.com/s3/9133551/Alchemer-Survey??jsfallback=true&quot;&gt;Please take my survey now&lt;/a&gt;&lt;/noscript&gt;&lt;style&gt;.sg-survey{display:none; }&lt;/style&gt;</textarea>
+      <textarea class="embed-code" id="embedCode" rows="5" spellcheck="false" placeholder="Paste an Alchemer JavaScript embed, iframe snippet, or HTTPS survey URL…">&lt;script type=&quot;text/javascript&quot; &gt;document.write('&lt;script src=&quot;http' + ( (&quot;https:&quot; == document.location.protocol) ? &quot;s&quot; : &quot;&quot;) + '://survey.alchemer.com/s3/9133551/474f8a4bc21f?__output=embedjs&amp;__ref=' + escape(document.location.href) + '&quot; type=&quot;text/javascript&quot; &gt;&lt;/scr' + 'ipt&gt;');&lt;/script&gt;&lt;noscript&gt;Get the best in data analysis &amp; reporting - &lt;a href=&quot;https://www.alchemer.com/&quot;&gt;Alchemer&lt;/a&gt;. &lt;a href=&quot;http://survey.alchemer.com/s3/9133551/474f8a4bc21f??jsfallback=true&quot;&gt;Please take my survey now&lt;/a&gt;&lt;/noscript&gt;&lt;style&gt;.sg-survey{display:none; }&lt;/style&gt;</textarea>
       <div class="controls embed-tools">
         <button class="button" id="loadButton" type="button">Load embed</button>
         <button class="button" id="reloadButton" type="button">Reload survey</button>
@@ -63,7 +63,7 @@
         <div class="embed-shell" id="embedShell">
           <script>
             (() => {
-              const defaultSurvey = "https://survey.alchemer.com/s3/9133551/Alchemer-Survey";
+              const defaultSurvey = "https://survey.alchemer.com/s3/9133551/474f8a4bc21f";
               const shell = document.getElementById("embedShell");
               const embedCode = document.getElementById("embedCode");
               const defaultCode = embedCode.value;
@@ -115,6 +115,7 @@
               }
 
               function surveyName(url) {
+                if (url === defaultSurvey) return "Alchemer Survey";
                 try {
                   const parts = new URL(url).pathname.split("/").filter(Boolean);
                   return decodeURIComponent(parts[parts.length - 1] || "Unnamed survey").replace(/[-_]+/g, " ");
@@ -275,7 +276,7 @@
               }
             })();
           </script>
-          <noscript>Alchemer is an easy to use <a href="https://www.alchemer.com/">professional survey </a>, and data analysis tool. <a href="https://survey.alchemer.com/s3/9133551/Alchemer-Survey??jsfallback=true">Please take my survey now</a></noscript>
+          <noscript>Get the best in data analysis &amp; reporting - <a href="https://www.alchemer.com/">Alchemer</a>. <a href="http://survey.alchemer.com/s3/9133551/474f8a4bc21f??jsfallback=true">Please take my survey now</a></noscript>
         </div>
       </div>
     </section>

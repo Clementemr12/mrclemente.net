@@ -283,3 +283,11 @@ html[data-theme="dark"] .testing-page :is(.event-button,.button):focus-visible {
   .global-auth .button:not(.event-button) { transition: none; }
   .global-auth .button:not(.event-button):hover { transform: none; }
 }
+
+@media (max-width: 900px) {
+  .header-inner .brand {
+    grid-column: 1 / -1;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+}

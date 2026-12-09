@@ -9,6 +9,9 @@
   <link rel="stylesheet" href="./survey-embed.css?v=20261116-auth-unified">
   <link rel="stylesheet" href="./shared-theme.css?v=20261209-intercept">
   <script src="https://api.alchemer.com/head/surveyjsscript"></script>
+  <style>
+    .embed-shell[data-embed-mode="javascript"] { color: #222; color-scheme: light; min-height: 200px; }
+  </style>
   <script src="https://cdn.auth0.com/js/auth0-spa-js/2.18/auth0-spa-js.production.js" defer></script>
 </head>
 <body>
@@ -41,130 +44,235 @@
     </section>
     <div class="stats" aria-label="Survey status">
       <div class="stat"><span class="stat-label">Survey loaded</span><span class="stat-value" id="surveyLoaded">Loading…</span></div>
-      <div class="stat"><span class="stat-label">Survey name</span><span class="stat-value" id="surveyName">CSAT 5 Point Rating</span></div>
+      <div class="stat"><span class="stat-label">Survey name</span><span class="stat-value" id="surveyName">Alchemer Survey</span></div>
     </div>
     <section class="panel">
       <div class="panel-heading"><h2>Embed Code</h2></div>
       <label class="embed-label" for="embedCode">Survey embed code</label>
-      <textarea class="embed-code" id="embedCode" rows="5" spellcheck="false" placeholder="Paste an Alchemer iframe embed snippet or HTTPS survey URL…">&lt;iframe src="https://survey.alchemer.com/s3/9091832/CSAT-5-Point-Rating-Survey" frameborder="0" width="700" height="500" style="overflow:hidden"&gt;&lt;/iframe&gt;</textarea>
+      <textarea class="embed-code" id="embedCode" rows="5" spellcheck="false" placeholder="Paste an Alchemer JavaScript embed, iframe snippet, or HTTPS survey URL…">&lt;script type=&quot;text/javascript&quot; &gt;document.write('&lt;script src=&quot;http' + ( (&quot;https:&quot; == document.location.protocol) ? &quot;s&quot; : &quot;&quot;) + '://survey.alchemer.com/s3/9133551/Alchemer-Survey?__output=embedjs&amp;__ref=' + escape(document.location.href) + '&quot; type=&quot;text/javascript&quot; &gt;&lt;/scr' + 'ipt&gt;');&lt;/script&gt;&lt;noscript&gt;Alchemer is an easy to use &lt;a href=&quot;https://www.alchemer.com/&quot;&gt;professional survey &lt;/a&gt;, and data analysis tool. &lt;a href=&quot;https://survey.alchemer.com/s3/9133551/Alchemer-Survey??jsfallback=true&quot;&gt;Please take my survey now&lt;/a&gt;&lt;/noscript&gt;&lt;style&gt;.sg-survey{display:none; }&lt;/style&gt;</textarea>
       <div class="controls embed-tools">
         <button class="button" id="loadButton" type="button">Load embed</button>
         <button class="button" id="reloadButton" type="button">Reload survey</button>
         <button class="button" id="clearButton" type="button">Clear</button>
       </div>
-      <p class="helper" id="embedFeedback" role="status">Only HTTPS Alchemer survey URLs are supported. Embedded scripts are not executed.</p>
+      <p class="helper" id="embedFeedback" role="status">Supports Alchemer JavaScript embeds, iframe snippets, and HTTPS survey URLs. JavaScript embeds load directly on this page.</p>
     </section>
     <section class="panel">
       <div class="panel-heading"><h2>Survey Embed Area</h2></div>
       <div class="viewer">
         <div class="embed-shell" id="embedShell">
-          <iframe id="alchemer-embed" class="embed-frame" src="https://survey.alchemer.com/s3/9091832/CSAT-5-Point-Rating-Survey" title="Alchemer embedded survey" scrolling="auto" loading="lazy"></iframe>
+          <script>
+            const defaultSurvey = "https://survey.alchemer.com/s3/9133551/Alchemer-Survey";
+            const shell = document.getElementById("embedShell");
+            const embedCode = document.getElementById("embedCode");
+            const defaultCode = embedCode.value;
+            const feedback = document.getElementById("embedFeedback");
+            const loaded = document.getElementById("surveyLoaded");
+            const nameField = document.getElementById("surveyName");
+            let frame = null;
+            let mode = "javascript";
+
+            function surveyURL(value) {
+              try {
+                const url = new URL(value);
+                if (url.protocol !== "https:" || !(url.hostname === "alchemer.com" || url.hostname.endsWith(".alchemer.com")) || url.username || url.password) return null;
+                return url.href;
+              } catch { return null; }
+            }
+
+            function javascriptURL(value) {
+              const valid = surveyURL(value);
+              if (!valid) return null;
+              const url = new URL(valid);
+              if (url.hostname !== "survey.alchemer.com" || url.port || !/^\/s3\/\d+(?:\/[^/]+)?\/?$/.test(url.pathname)) return null;
+              url.searchParams.delete("__output");
+              url.searchParams.delete("__ref");
+              url.searchParams.delete("jsfallback");
+              url.hash = "";
+              return url.href;
+            }
+
+            function extractEmbed(value) {
+              const input = value.trim();
+              if (!input) return null;
+              const direct = surveyURL(input);
+              if (direct) return { mode: "iframe", url: direct };
+              const doc = new DOMParser().parseFromString(input, "text/html");
+              for (const script of doc.querySelectorAll("script")) {
+                const sources = [script.getAttribute("src") || "", ...(script.textContent.match(/(?:https?:)?\/\/survey\.alchemer\.com\/s3\/[^\s"'<>\\]+/g) || [])];
+                for (const source of sources) {
+                  if (!source.includes("__output=embedjs")) continue;
+                  const url = javascriptURL(source.startsWith("//") ? "https:" + source : source);
+                  if (url) return { mode: "javascript", url };
+                }
+              }
+              for (const iframe of doc.querySelectorAll("iframe[src]")) {
+                const url = surveyURL(iframe.getAttribute("src"));
+                if (url) return { mode: "iframe", url };
+              }
+              return null;
+            }
+
+            function surveyName(url) {
+              try {
+                const parts = new URL(url).pathname.split("/").filter(Boolean);
+                return decodeURIComponent(parts[parts.length - 1] || "Unnamed survey").replace(/[-_]+/g, " ");
+              } catch { return "Unknown"; }
+            }
+
+            function setFeedback(message, isError) {
+              feedback.textContent = message;
+              feedback.dataset.error = String(isError);
+            }
+
+            function reportEmbedScript(success) {
+              loaded.textContent = success ? "Script loaded" : "Script failed";
+              setFeedback(success ? "Alchemer JavaScript embed loaded. Check the preview to confirm survey rendering." : "The Alchemer embed script could not be loaded.", !success);
+            }
+
+            function loadIframe(url) {
+              mode = "iframe";
+              shell.dataset.embedMode = mode;
+              loaded.textContent = "Loading…";
+              nameField.textContent = surveyName(url);
+              setFeedback("Loading survey…", false);
+              const nextFrame = document.createElement("iframe");
+              nextFrame.id = "alchemer-embed";
+              nextFrame.className = "embed-frame";
+              nextFrame.title = "Alchemer embedded survey";
+              nextFrame.setAttribute("scrolling", "auto");
+              nextFrame.setAttribute("loading", "eager");
+              nextFrame.addEventListener("load", () => {
+                if (frame !== nextFrame) return;
+                loaded.textContent = "Load event received";
+                setFeedback("Iframe load event received. Survey rendering cannot be verified across domains.", false);
+              });
+              nextFrame.src = url;
+              frame = nextFrame;
+              shell.replaceChildren(nextFrame);
+            }
+
+            function clearPreview() {
+              mode = "none";
+              shell.dataset.embedMode = mode;
+              frame = null;
+              embedCode.value = "";
+              loaded.textContent = "No survey";
+              nameField.textContent = "—";
+              const placeholder = document.createElement("div");
+              placeholder.className = "embed-empty";
+              placeholder.textContent = "Paste embed code above to display a survey.";
+              shell.replaceChildren(placeholder);
+              setFeedback("Embed code and preview cleared.", false);
+            }
+
+            function selectionURL(selection) {
+              const next = new URL(window.location.href);
+              next.searchParams.delete("embedMode");
+              next.searchParams.delete("embedSurvey");
+              if (selection.mode !== "javascript" || selection.url !== defaultSurvey) {
+                next.searchParams.set("embedMode", selection.mode);
+                if (selection.url) next.searchParams.set("embedSurvey", selection.url);
+              }
+              return next;
+            }
+
+            function saveEditor(selection, code) {
+              try {
+                sessionStorage.setItem("surveyEmbedEditor", JSON.stringify({ ...selection, code }));
+              } catch {}
+            }
+
+            function navigateTo(selection, code) {
+              saveEditor(selection, code);
+              const next = selectionURL(selection);
+              if (next.href === window.location.href) window.location.reload();
+              else window.location.assign(next.href);
+            }
+
+            function loadSelection() {
+              const selection = extractEmbed(embedCode.value);
+              if (!selection) {
+                setFeedback("Enter a valid Alchemer JavaScript embed, iframe snippet, or HTTPS survey URL.", true);
+                embedCode.focus();
+                return;
+              }
+              if (mode === "javascript" || selection.mode === "javascript") {
+                navigateTo(selection, embedCode.value);
+              } else {
+                saveEditor(selection, embedCode.value);
+                history.replaceState(history.state, "", selectionURL(selection));
+                loadIframe(selection.url);
+              }
+            }
+
+            document.getElementById("loadButton").addEventListener("click", loadSelection);
+            document.getElementById("reloadButton").addEventListener("click", loadSelection);
+            document.getElementById("clearButton").addEventListener("click", () => {
+              const selection = { mode: "none" };
+              if (mode === "javascript") navigateTo(selection, "");
+              else {
+                saveEditor(selection, "");
+                history.replaceState(history.state, "", selectionURL(selection));
+                clearPreview();
+              }
+            });
+
+            window.addEventListener("message", event => {
+              if (!frame || event.source !== frame.contentWindow) return;
+              let host;
+              try { host = new URL(event.origin).hostname; } catch { return; }
+              if (!(host === "alchemer.com" || host.endsWith(".alchemer.com"))) return;
+              if (!event.data || event.data.caller !== "Alchemer") return;
+              const height = Number(event.data.payload);
+              if (!Number.isFinite(height) || height < 100 || height > 12000) return;
+              frame.style.height = height + "px";
+            });
+
+            const params = new URLSearchParams(window.location.search);
+            const requestedMode = params.get("embedMode");
+            const requestedSurvey = params.get("embedSurvey");
+            const requestedURL = requestedMode === "javascript" ? javascriptURL(requestedSurvey) : surveyURL(requestedSurvey);
+            const selection = requestedMode === "none" ? { mode: "none" } :
+              (requestedMode === "javascript" || requestedMode === "iframe") && requestedURL ? { mode: requestedMode, url: requestedURL } :
+              { mode: "javascript", url: defaultSurvey };
+
+            let savedEditor = null;
+            try { savedEditor = JSON.parse(sessionStorage.getItem("surveyEmbedEditor")); } catch {}
+            if (savedEditor?.mode === selection.mode && savedEditor?.url === selection.url && typeof savedEditor.code === "string") {
+              embedCode.value = savedEditor.code;
+            } else if (selection.mode === "iframe") {
+              embedCode.value = selection.url;
+            } else if (selection.mode === "javascript" && selection.url !== defaultSurvey) {
+              const src = new URL(selection.url);
+              src.searchParams.set("__output", "embedjs");
+              embedCode.value = '<script src="' + src.href + '"><\/script>';
+            } else {
+              embedCode.value = defaultCode;
+            }
+
+            if (selection.mode === "none") {
+              clearPreview();
+            } else if (selection.mode === "iframe") {
+              loadIframe(selection.url);
+            } else {
+              mode = "javascript";
+              shell.dataset.embedMode = mode;
+              nameField.textContent = surveyName(selection.url);
+              loaded.textContent = "Loading…";
+              const src = new URL(selection.url);
+              src.searchParams.set("__output", "embedjs");
+              const scriptURL = src.href + "&__ref=" + escape(window.location.href);
+              const safeSrc = scriptURL.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+              document.write('<script src="' + safeSrc + '" type="text/javascript" onload="reportEmbedScript(true)" onerror="reportEmbedScript(false)"><\/script><style>.sg-survey{display:none;}</style>');
+            }
+          </script>
+          <noscript>Alchemer is an easy to use <a href="https://www.alchemer.com/">professional survey </a>, and data analysis tool. <a href="https://survey.alchemer.com/s3/9133551/Alchemer-Survey??jsfallback=true">Please take my survey now</a></noscript>
         </div>
       </div>
     </section>
   </main>
   <script>
-    let frame = document.getElementById("alchemer-embed");
-    const shell = document.getElementById("embedShell");
-    const embedCode = document.getElementById("embedCode");
-    const feedback = document.getElementById("embedFeedback");
-    const loaded = document.getElementById("surveyLoaded");
-    const nameField = document.getElementById("surveyName");
-
-    function surveyURL(value) {
-      try {
-        const parsed = new URL(value);
-        if (parsed.protocol !== "https:" || !(parsed.hostname === "alchemer.com" || parsed.hostname.endsWith(".alchemer.com"))) return null;
-        return parsed.href;
-      } catch { return null; }
-    }
-    function extractSurveyURL(value) {
-      const input = value.trim();
-      if (!input) return null;
-      const direct = surveyURL(input);
-      if (direct) return direct;
-      const doc = new DOMParser().parseFromString(input, "text/html");
-      const candidates = [...doc.querySelectorAll("iframe[src]")];
-      for (const iframe of candidates) {
-        const url = surveyURL(iframe.getAttribute("src"));
-        if (url) return url;
-      }
-      return null;
-    }
-    function surveyName(url) {
-      try {
-        const parts = new URL(url).pathname.split("/").filter(Boolean);
-        const slug = parts[parts.length - 1] || "Unnamed survey";
-        return decodeURIComponent(slug).replace(/[-_]+/g, " ");
-      } catch { return "Unknown"; }
-    }
-    function setFeedback(message, isError) {
-      feedback.textContent = message;
-      feedback.dataset.error = isError ? "true" : "false";
-    }
-    function onFrameLoad() {
-      loaded.textContent = "Load event received";
-      setFeedback("Iframe load event received. Survey rendering cannot be verified across domains.", false);
-    }
-    function loadSurvey(url) {
-      loaded.textContent = "Loading…";
-      nameField.textContent = surveyName(url);
-      setFeedback("Loading survey…", false);
-      const nextFrame = document.createElement("iframe");
-      nextFrame.id = "alchemer-embed";
-      nextFrame.className = "embed-frame";
-      nextFrame.title = "Alchemer embedded survey";
-      nextFrame.setAttribute("scrolling", "auto");
-      nextFrame.setAttribute("loading", "eager");
-      nextFrame.addEventListener("load", onFrameLoad);
-      nextFrame.src = url;
-      if (frame) frame.replaceWith(nextFrame);
-      else {
-        const placeholder = shell.querySelector(".embed-empty");
-        if (placeholder) placeholder.replaceWith(nextFrame);
-        else shell.append(nextFrame);
-      }
-      frame = nextFrame;
-    }
-    document.getElementById("loadButton").addEventListener("click", () => {
-      const url = extractSurveyURL(embedCode.value);
-      if (!url) {
-        setFeedback("Enter an HTTPS Alchemer survey URL or an iframe snippet with a valid Alchemer src.", true);
-        embedCode.focus();
-        return;
-      }
-      loadSurvey(url);
-    });
-    document.getElementById("reloadButton").addEventListener("click", () => {
-      const url = extractSurveyURL(embedCode.value);
-      if (!url) {
-        setFeedback("Paste a valid Alchemer iframe snippet or URL before reloading.", true);
-        return;
-      }
-      loadSurvey(url);
-    });
-    document.getElementById("clearButton").addEventListener("click", () => {
-      embedCode.value = "";
-      loaded.textContent = "No survey";
-      nameField.textContent = "—";
-      const placeholder = document.createElement("div");
-      placeholder.className = "embed-empty";
-      placeholder.textContent = "Paste embed code above to display a survey.";
-      shell.replaceChildren(placeholder);
-      frame = null;
-      setFeedback("Embed code and preview cleared.", false);
-    });
-    frame.addEventListener("load", onFrameLoad);
-    window.addEventListener("message", event => {
-      if (!frame || event.source !== frame.contentWindow) return;
-      let host;
-      try { host = new URL(event.origin).hostname; } catch { return; }
-      if (!(host === "alchemer.com" || host.endsWith(".alchemer.com"))) return;
-      if (!event.data || event.data.caller !== "Alchemer") return;
-      const height = Number(event.data.payload);
-      if (!Number.isFinite(height) || height < 100 || height > 12000) return;
-      frame.style.height = height + "px";
-    });
     document.getElementById("sidebarToggle").addEventListener("click", () => {
       const collapsed = document.body.classList.toggle("sidebar-collapsed");
       document.getElementById("sidebarToggle").setAttribute("aria-expanded", String(!collapsed));

@@ -1,13 +1,13 @@
 /* Neutral light-gray testing workspace. Shared by Web SDK, Survey Embed and Intercept. */
 :root {
   color-scheme: light;
-  --canvas: #dedfe1;
-  --rail: #d9dadc;
-  --surface: #e8e9eb;
+  --canvas: #e3e4e6;
+  --rail: #dfe0e2;
+  --surface: #e6e7e9;
   --field: #e1e2e4;
   --ink: #292d32;
   --muted: #5d6268;
-  --line: #c7c9cc;
+  --line: #cfd1d3;
   --accent: #50565e;
   --green: #247454;
   --amber: #9a601d;
@@ -97,7 +97,7 @@ body {
   min-height: 64px;
   padding: 12px clamp(22px, 3vw, 44px);
   margin-left: var(--sidebar-width);
-  background: #dedfe1;
+  background: #e3e4e6;
   border-bottom: 1px solid var(--line);
 }
 .global-auth [hidden] { display: none !important; }

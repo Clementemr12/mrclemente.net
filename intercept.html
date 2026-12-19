@@ -1,13 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#1d2026">
+  <meta name="theme-color" content="#e9edf1">
   <title>Intercept — Matt's Web App</title>
     <link rel="icon" href="./logo.ico" sizes="any">
-  <link rel="stylesheet" href="./survey-embed.css?v=20261116-auth-unified">
-  <link rel="stylesheet" href="./shared-theme.css?v=20261209-intercept">
+  <link rel="stylesheet" href="./shared-theme.css?v=20261218-light-workspace">
   <script src="https://cdn.auth0.com/js/auth0-spa-js/2.18/auth0-spa-js.production.js" defer></script>
   <style>
     .intercept-content { max-width: 1320px; margin: 0 auto; }
@@ -17,21 +16,20 @@
     .intercept-content p { margin: 0 0 12px; }
     .intercept-content ul { padding-left: 22px; margin: 0; }
     .intercept-content li + li { margin-top: 6px; }
-    .intercept-content a { color: #a6c8ef; text-underline-offset: 3px; }
+    .intercept-content a { color: var(--accent); text-underline-offset: 3px; }
   </style>
 </head>
-<body>
+<body class="intercept-page">
   <header class="site-header">
     <div class="header-inner">
-      <a class="sidebar-brand" href="./index.html">
+      <a class="sidebar-brand" href="./">
         <img src="./Lucario-Icon.png" alt="" width="48" height="48">
         <span><strong>Matt's Web App</strong><small>Web - Matt's Test Org</small></span>
       </a>
       <nav class="brand" aria-label="Main navigation">
-        <a class="top-link" href="./index.html">⌂ &nbsp; Home</a>
-        <a class="top-link" href="./sdk-testing.html">◫ &nbsp; Web SDK</a>
-        <a class="top-link" href="./survey-embed.html">▤ &nbsp; Survey Embed</a>
-        <a class="top-link active-link" href="./intercept.html" aria-current="page">◎ &nbsp; Intercept</a>
+        <a class="top-link" href="./" aria-label="Web SDK"><span class="nav-icon" aria-hidden="true">◫</span><span class="nav-label">Web SDK</span></a>
+        <a class="top-link" href="./survey-embed.html" aria-label="Survey Embed"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Survey Embed</span></a>
+        <a class="top-link active-link" href="./intercept.html" aria-current="page" aria-label="Intercept"><span class="nav-icon" aria-hidden="true">◎</span><span class="nav-label">Intercept</span></a>
       </nav>
       <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true">☰ <span class="sidebar-toggle-text">Collapse sidebar</span></button>
     </div>
@@ -46,7 +44,7 @@
   <main class="page testing-page">
     <section class="heading page-heading">
       <div><h1>Intercept</h1><p>Alchemer Website Intercept testing</p></div>
-      <span class="environment">● &nbsp; Testing environment</span>
+      
     </section>
     <article class="intercept-content">
       <section>

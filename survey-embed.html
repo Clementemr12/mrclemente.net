@@ -1,31 +1,29 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#1d2026">
+  <meta name="theme-color" content="#e9edf1">
   <title>Survey Embed Testing — Matt's Web App</title>
     <link rel="icon" href="./logo.ico" sizes="any">
-  <link rel="stylesheet" href="./survey-embed.css?v=20261116-auth-unified">
-  <link rel="stylesheet" href="./shared-theme.css?v=20261209-intercept">
+  <link rel="stylesheet" href="./shared-theme.css?v=20261218-light-workspace">
   <script src="https://api.alchemer.com/head/surveyjsscript"></script>
   <style>
     .embed-shell[data-embed-mode="javascript"] { color: #222; color-scheme: light; min-height: 200px; }
   </style>
   <script src="https://cdn.auth0.com/js/auth0-spa-js/2.18/auth0-spa-js.production.js" defer></script>
 </head>
-<body>
+<body class="survey-page">
   <header class="site-header">
     <div class="header-inner">
-      <a class="sidebar-brand" href="./index.html">
+      <a class="sidebar-brand" href="./">
         <img src="./Lucario-Icon.png" alt="" width="48" height="48">
         <span><strong>Matt's Web App</strong><small>Web - Matt's Test Org</small></span>
       </a>
       <nav class="brand" aria-label="Main navigation">
-        <a class="top-link" href="./index.html">⌂ &nbsp; Home</a>
-        <a class="top-link" href="./sdk-testing.html">◫ &nbsp; Web SDK</a>
-        <a class="top-link active-link" href="./survey-embed.html" aria-current="page">▤ &nbsp; Survey Embed</a>
-        <a class="top-link" href="./intercept.html">◎ &nbsp; Intercept</a>
+        <a class="top-link" href="./" aria-label="Web SDK"><span class="nav-icon" aria-hidden="true">◫</span><span class="nav-label">Web SDK</span></a>
+        <a class="top-link active-link" href="./survey-embed.html" aria-current="page" aria-label="Survey Embed"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Survey Embed</span></a>
+        <a class="top-link" href="./intercept.html" aria-label="Intercept"><span class="nav-icon" aria-hidden="true">◎</span><span class="nav-label">Intercept</span></a>
       </nav>
       <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true">☰ <span class="sidebar-toggle-text">Collapse sidebar</span></button>
     </div>
@@ -40,7 +38,7 @@
   <main class="page testing-page">
     <section class="heading page-heading">
       <div><h1>Survey Embed Testing</h1><p>Preview and inspect embedded Alchemer surveys</p></div>
-      <span class="environment">● &nbsp; Testing environment</span>
+      
     </section>
     <div class="stats" aria-label="Survey status">
       <div class="stat"><span class="stat-label">Survey loaded</span><span class="stat-value" id="surveyLoaded">Loading…</span></div>
